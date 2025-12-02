@@ -3,19 +3,18 @@ const md5 = require("md5");
 
 async function seedDatabase() {
     try {
-        console.log("🔄 Memulai Seeding...");
+        console.log(" Memulai Seeding...");
 
-        // 1. KOSONGKAN TABLE (Urutan penting karena relasi!)
-        // Kita pakai force: true di sync untuk reset struktur, tapi di sini kita hanya hapus data.
-        // Hapus detail dulu, baru order, baru coffee/user (Child -> Parent)
+        // 1. BERSIHKAN DATABASE (Hapus data lama biar tidak duplikat)
+        // Urutan delete: Child (Detail) -> Parent (Order) -> Master (User/Coffee)
         await OrderDetail.destroy({ where: {}, truncate: false });
         await OrderList.destroy({ where: {}, truncate: false });
         await Coffee.destroy({ where: {}, truncate: false });
         await User.destroy({ where: {}, truncate: false });
         
-        console.log("✅ Database Lama Dibersihkan.");
+        console.log(" Database Lama Dibersihkan.");
 
-        // 2. BUAT USER (Admin & Customer)
+        // 2. BUAT DATA USER DUMMY (LENGKAP: Admin, Kasir, Customer)
         const users = [
             {
                 name: "Super Admin",
@@ -24,17 +23,30 @@ async function seedDatabase() {
                 role: "admin"
             },
             {
+                name: "Siti Kasir",
+                email: "kasir@coffee.com",
+                password: md5("kasir123"), // Password: kasir123
+                role: "kasir"
+            },
+            {
                 name: "John Customer",
                 email: "customer@gmail.com",
+                password: md5("123"), // Password: 123
+                role: "customer"
+            },
+            {
+                name: "Budi Santoso",
+                email: "budi@gmail.com",
                 password: md5("123"), // Password: 123
                 role: "customer"
             }
         ];
 
         await User.bulkCreate(users);
-        console.log("✅ User Dummy Berhasil Dibuat (Admin & Customer).");
+        console.log(" User Dummy Berhasil Dibuat (Admin, Kasir, & 2 Customer).");
 
-        // 3. BUAT MENU KOPI
+        // 3. BUAT DATA MENU KOPI DUMMY
+        // Pastikan file gambar ini ada di folder 'uploads' ya!
         const coffees = [
             {
                 name: "Espresso",
@@ -53,14 +65,20 @@ async function seedDatabase() {
                 size: "Large",
                 price: 30000,
                 image: "cappuccino.jpg"
+            },
+            {
+                name: "Espresso",
+                size: "Medium",
+                price: 18000,
+                image: "espresso.jpg" // Siapkan gambar ini juga kalau mau
             }
         ];
 
         await Coffee.bulkCreate(coffees);
         console.log(" Menu Kopi Dummy Berhasil Dibuat.");
 
-        console.log(" SEEDING SELESAI! Silakan jalankan server.");
-        process.exit(0); // Keluar dari proses node
+        console.log(" SEEDING SELESAI! Semua data siap dipakai.");
+        process.exit(0);
     } catch (error) {
         console.error(" Gagal Seeding:", error);
         process.exit(1);
